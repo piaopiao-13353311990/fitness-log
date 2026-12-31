@@ -1,0 +1,17 @@
+{
+  "name": "轻练 · 个人自主训练手册",
+  "short_name": "轻练",
+  "description": "简约大气的个人力量训练记录、动作库、器械底层逻辑与日历打卡应用",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F8FA",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
