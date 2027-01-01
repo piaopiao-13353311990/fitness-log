@@ -86,6 +86,15 @@ class FitnessStore {
     return Boolean(c.url && c.anonKey && c.syncId);
   }
 
+  buildCloudHeaders(anonKey, extra = {}) {
+    const headers = { 'apikey': anonKey, ...extra };
+    // New Supabase sb_publishable_ keys are not JWTs and must not be sent as Bearer tokens
+    if (!anonKey.startsWith('sb_publishable_')) {
+      headers['Authorization'] = `Bearer ${anonKey}`;
+    }
+    return headers;
+  }
+
   async pushCloud() {
     if (!this.isCloudConfigured()) return false;
     const { url, anonKey, syncId } = this.state.settings.cloud;
@@ -95,12 +104,10 @@ class FitnessStore {
     try {
       const res = await fetch(`${base}/rest/v1/fitness_sync?on_conflict=sync_id`, {
         method: 'POST',
-        headers: {
+        headers: this.buildCloudHeaders(anonKey, {
           'Content-Type': 'application/json',
-          'apikey': anonKey,
-          'Authorization': `Bearer ${anonKey}`,
           'Prefer': 'resolution=merge-duplicates'
-        },
+        }),
         body: JSON.stringify({
           sync_id: syncId,
           payload: this.state,
@@ -126,10 +133,7 @@ class FitnessStore {
     this.notify();
     try {
       const res = await fetch(`${base}/rest/v1/fitness_sync?sync_id=eq.${encodeURIComponent(syncId)}&select=payload,updated_at`, {
-        headers: {
-          'apikey': anonKey,
-          'Authorization': `Bearer ${anonKey}`
-        }
+        headers: this.buildCloudHeaders(anonKey)
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const rows = await res.json();
